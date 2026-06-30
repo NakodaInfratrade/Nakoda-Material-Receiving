@@ -1,0 +1,554 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+<title>Nakoda Infratrade - Material Receiving</title>
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nakoda Material">
+<meta name="theme-color" content="#1a3a5c">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;min-height:100%;-webkit-text-size-adjust:100%;font-family:-apple-system,BlinkMacSystemFont,Roboto,Arial,sans-serif;background:#dfe4ea;overflow-x:hidden}
+
+.page{width:100%;min-height:100vh;padding:8px 6px;display:flex;justify-content:center}
+.app{width:100%;max-width:600px;background:#fff;border-radius:14px;box-shadow:0 2px 14px rgba(0,0,0,.08);overflow:hidden;align-self:flex-start}
+
+.hdr{background:#1a3a5c;color:#fff;padding:12px 16px 11px;text-align:center;position:relative;border-radius:14px 14px 0 0}
+.hdr h1{font-size:18px;font-weight:700;line-height:1.2}
+.hdr p{font-size:12px;opacity:.8;margin-top:2px}
+.manage-btn{
+  position:absolute;top:14px;right:14px;
+  width:38px;height:38px;border-radius:10px;
+  background:rgba(255,255,255,.15);border:none;color:#fff;
+  font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+}
+.manage-btn:active{opacity:.7}
+
+.body{width:100%;padding:10px 16px 18px}
+.fg{margin-bottom:9px;width:100%}
+label{display:block;font-size:12px;font-weight:600;color:#555;margin-bottom:4px}
+input,select,textarea{
+  width:100%;
+  padding:10px 12px;
+  font-size:15px;
+  border:1px solid #ddd;
+  border-radius:9px;
+  background:#fafafa;
+  color:#111;
+  font-family:inherit;
+  -webkit-appearance:none;
+  appearance:none;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#1a3a5c;box-shadow:0 0 0 3px rgba(26,58,92,.12)}
+select{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23888' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;
+  background-position:right 14px center;
+  padding-right:34px;
+}
+textarea{min-height:50px;font-size:14px;resize:none}
+
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+
+.site-row{display:flex;gap:8px;align-items:center;width:100%}
+.site-row select{flex:1;min-width:0}
+.add-site-btn{
+  flex-shrink:0;
+  width:46px;
+  height:46px;
+  background:#1a3a5c;
+  color:#fff;
+  border:none;
+  border-radius:10px;
+  font-size:22px;
+  font-family:inherit;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  line-height:1;
+  padding:0;
+}
+.add-site-btn:active{opacity:.8}
+
+.add-site-box{display:none;background:#e6f1fb;border:1px solid #b5d4f4;border-radius:10px;padding:12px;margin-top:8px;width:100%}
+.add-site-box.show{display:block}
+.add-site-box .fg{margin-bottom:8px}
+.add-site-actions{display:flex;gap:8px;width:100%}
+.add-site-actions button{flex:1;padding:11px;border-radius:8px;font-size:14px;font-family:inherit;font-weight:600;cursor:pointer;border:none}
+.btn-confirm{background:#1a5c2e;color:#fff}
+.btn-cancel{background:transparent;border:1px solid #999 !important;color:#666}
+
+.vcard{background:#e6f1fb;border:1px solid #b5d4f4;border-radius:10px;padding:12px;margin-bottom:12px;display:none;width:100%}
+.vcard.show{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}
+.vi-l{font-size:12px;color:#185fa5;font-weight:600}
+.vi-v{font-size:14px;color:#0c447c;font-weight:600;margin-top:2px;word-break:break-word}
+
+.nf{background:#faeeda;border:1px solid #fac775;border-radius:10px;padding:12px 14px;font-size:14px;color:#854f0b;margin-bottom:12px;display:none;align-items:center;gap:8px;width:100%}
+.nf.show{display:flex}
+
+.manual-fields{display:none;margin-bottom:12px;width:100%}
+.manual-fields .fg{margin-bottom:10px}
+
+.save-btn{
+  width:100%;
+  padding:13px;
+  background:#1a3a5c;
+  color:#fff;
+  border:none;
+  border-radius:10px;
+  font-size:15px;
+  font-weight:700;
+  font-family:inherit;
+  cursor:pointer;
+  margin-top:3px;
+}
+.save-btn:active{opacity:.85}
+.save-btn:disabled{opacity:.5;cursor:not-allowed}
+
+.divider{height:1px;background:#e5e5e5;margin:4px 0 9px;width:100%}
+
+.receipt-wrap{display:none;width:100%;padding:16px}
+.receipt-wrap.show{display:block}
+.receipt{background:#fff;border:1px solid #ddd;border-radius:14px;padding:20px;width:100%}
+.r-co{text-align:center;font-size:17px;font-weight:700;color:#1a3a5c}
+.r-sub{text-align:center;font-size:12px;color:#888;margin-top:3px;margin-bottom:16px}
+.r-vno{background:#1a5c2e;color:#fff;text-align:center;font-size:22px;font-weight:700;letter-spacing:2px;padding:14px;border-radius:10px;margin-bottom:16px;word-break:break-word}
+.r-row{display:flex;justify-content:space-between;align-items:flex-start;padding:9px 0;border-bottom:1px solid #eee;font-size:14px;gap:10px}
+.r-row:last-of-type{border-bottom:none}
+.r-k{color:#888;flex-shrink:0}
+.r-v{font-weight:600;color:#111;text-align:right;word-break:break-word}
+.r-signs{display:flex;justify-content:space-between;margin-top:18px;padding-top:14px;border-top:1px solid #ddd}
+.r-sign{text-align:center;flex:1}
+.r-sign-line{width:80%;max-width:100px;border-top:1px solid #999;margin:0 auto 5px}
+.r-sign-lbl{font-size:12px;color:#888}
+.r-footer{text-align:center;font-size:11px;color:#bbb;margin-top:14px;white-space:pre-line}
+
+.print-btn{
+  width:100%;
+  padding:14px;
+  background:#1a5c2e;
+  color:#fff;
+  border:none;
+  border-radius:10px;
+  font-size:16px;
+  font-weight:700;
+  font-family:inherit;
+  cursor:pointer;
+  margin-top:14px;
+}
+.print-btn:active{opacity:.85}
+.new-btn{
+  width:100%;
+  padding:13px;
+  background:transparent;
+  border:1px solid #ccc;
+  border-radius:10px;
+  font-size:14px;
+  font-family:inherit;
+  cursor:pointer;
+  margin-top:8px;
+  color:#555;
+}
+
+.toast{border-radius:10px;padding:12px 14px;font-size:14px;margin-bottom:12px;align-items:center;gap:8px;display:none;width:100%}
+.toast.show{display:flex}
+.toast.ok{background:#e1f5ee;border:1px solid #9fe1cb;color:#085041}
+.toast.err{background:#fcebeb;border:1px solid #f09595;color:#791f1f}
+
+/* ---- Manage Screen ---- */
+.manage-overlay{display:none;position:fixed;inset:0;background:#fff;z-index:50;overflow-y:auto}
+.manage-overlay.show{display:block}
+.manage-hdr{background:#1a3a5c;color:#fff;padding:16px;display:flex;align-items:center;gap:12px;position:sticky;top:0}
+.manage-hdr h2{font-size:17px;font-weight:700;flex:1}
+.manage-close{width:36px;height:36px;border-radius:8px;background:rgba(255,255,255,.15);border:none;color:#fff;font-size:18px;cursor:pointer}
+.manage-body{padding:14px 16px 30px}
+.m-section{margin-bottom:22px}
+.m-section h3{font-size:14px;color:#1a3a5c;margin-bottom:8px;font-weight:700}
+.m-list{border:1px solid #e5e5e5;border-radius:10px;overflow:hidden;margin-bottom:8px}
+.m-item{display:flex;align-items:center;justify-content:space-between;padding:11px 12px;border-bottom:1px solid #eee;font-size:14px}
+.m-item:last-child{border-bottom:none}
+.m-item.empty{color:#aaa;justify-content:center;padding:14px}
+.m-del{width:30px;height:30px;border-radius:8px;background:#fcebeb;border:none;color:#c0392b;font-size:15px;cursor:pointer;flex-shrink:0}
+.m-del:active{opacity:.7}
+.m-add-row{display:flex;gap:8px}
+.m-add-row input{flex:1}
+.m-add-row button{
+  flex-shrink:0;width:46px;background:#1a5c2e;color:#fff;border:none;
+  border-radius:10px;font-size:20px;cursor:pointer
+}
+
+@media print{
+  body,.page{background:#fff}
+  .body,.hdr,.print-btn,.new-btn{display:none!important}
+  .receipt-wrap{display:block!important;padding:0}
+  .receipt{border:none;border-radius:0}
+  .app{max-width:100%}
+}
+
+@media (max-width:360px){
+  .hdr h1{font-size:17px}
+  .r-vno{font-size:19px}
+}
+</style>
+</head>
+<body>
+
+<div class="page">
+<div class="app">
+  <div class="hdr" id="top-hdr">
+    <button type="button" class="manage-btn" onclick="openManage()" title="Manage Sites/Materials/Units">⚙️</button>
+    <h1>Nakoda Infratrade</h1>
+    <p>Material Receiving</p>
+  </div>
+
+  <div class="body" id="form-section">
+    <div id="toast" class="toast ok"></div>
+
+    <div class="fg">
+      <label>Site</label>
+      <select id="site"></select>
+    </div>
+
+    <div class="fg">
+      <label>Gaadi Number</label>
+      <input type="text" id="vno" placeholder="MP04AB1234" oninput="this.value=this.value.toUpperCase();onVnoInput()" style="font-size:17px;font-weight:700;letter-spacing:1.5px"/>
+    </div>
+
+    <div class="vcard" id="vc">
+      <div><div class="vi-l">Driver</div><div class="vi-v" id="vc-d">—</div></div>
+      <div><div class="vi-l">Mobile</div><div class="vi-v" id="vc-m">—</div></div>
+      <div><div class="vi-l">Type</div><div class="vi-v" id="vc-t">—</div></div>
+      <div style="grid-column:1/-1"><div class="vi-l">Transport Company</div><div class="vi-v" id="vc-s">—</div></div>
+    </div>
+
+    <div class="nf" id="nf">
+      <span>Please enter vehicle detail</span>
+    </div>
+
+    <div class="manual-fields" id="manual-fields">
+      <div class="fg"><label>Driver Naam</label><input type="text" id="m-drv" placeholder="Driver ka naam"/></div>
+      <div class="fg"><label>Mobile</label><input type="tel" id="m-mob" placeholder="10-digit number"/></div>
+      <div class="fg">
+        <label>Gaadi Type</label>
+        <select id="m-typ"><option>Dumper</option><option>Tractor Trolley</option><option>Tempo</option><option>Truck</option><option>Mini Truck</option></select>
+      </div>
+      <div class="fg"><label>Transport Company</label><input type="text" id="m-tc" placeholder="Transport company naam"/></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="fg">
+      <label>Material</label>
+      <select id="mat"></select>
+    </div>
+
+    <div class="row2">
+      <div class="fg"><label>Matra (Qty)</label><input type="number" id="qty" placeholder="0" min="0"/></div>
+      <div class="fg">
+        <label>Unit</label>
+        <select id="unit"></select>
+      </div>
+    </div>
+
+    <div class="fg"><label>Supplier</label><input type="text" id="supplier" placeholder="Supplier naam"/></div>
+    <div class="fg"><label>Challan No.</label><input type="text" id="challan" placeholder="Challan number"/></div>
+    <div class="fg"><label>Entry By</label><input type="text" id="entryby" placeholder="Aapka naam"/></div>
+    <div class="fg"><label>Remarks</label><textarea id="remarks" placeholder="Koi khaas baat..."></textarea></div>
+
+    <button class="save-btn" id="save-btn" onclick="saveEntry()">Entry Save Karo</button>
+  </div>
+
+  <div class="receipt-wrap" id="receipt-section">
+    <div class="receipt">
+      <div class="r-co">Nakoda Infratrade</div>
+      <div class="r-sub">Material Entry Receipt</div>
+      <div class="r-vno" id="r-vno">—</div>
+      <div class="r-row"><span class="r-k">Transport Company</span><span class="r-v" id="r-tc">—</span></div>
+      <div class="r-row"><span class="r-k">Material</span><span class="r-v" id="r-mat">—</span></div>
+      <div class="r-row"><span class="r-k">Quantity</span><span class="r-v" id="r-qty">—</span></div>
+      <div class="r-row"><span class="r-k">Supplier</span><span class="r-v" id="r-sup">—</span></div>
+      <div class="r-row"><span class="r-k">Challan No.</span><span class="r-v" id="r-chal">—</span></div>
+      <div class="r-row"><span class="r-k">Site</span><span class="r-v" id="r-site">—</span></div>
+      <div class="r-row"><span class="r-k">Date</span><span class="r-v" id="r-date">—</span></div>
+      <div class="r-row"><span class="r-k">Time</span><span class="r-v" id="r-time">—</span></div>
+      <div class="r-row"><span class="r-k">Remarks</span><span class="r-v" id="r-rmk">—</span></div>
+      <div class="r-row"><span class="r-k">Entry By</span><span class="r-v" id="r-by">—</span></div>
+      <div class="r-signs">
+        <div class="r-sign"><div class="r-sign-line"></div><div class="r-sign-lbl">Driver Sign</div></div>
+        <div class="r-sign"><div class="r-sign-line"></div><div class="r-sign-lbl">Site Incharge</div></div>
+      </div>
+      <div class="r-footer" id="r-footer"></div>
+    </div>
+    <button class="print-btn" onclick="window.print()">Print / PDF Save Karo</button>
+    <button class="new-btn" onclick="newEntry()">+ Nayi Entry</button>
+  </div>
+
+  <!-- ---- Manage Screen (Sites / Materials / Units) ---- -->
+  <div class="manage-overlay" id="manage-overlay">
+    <div class="manage-hdr">
+      <h2>Manage Sites / Materials / Units</h2>
+      <button class="manage-close" onclick="closeManage()">✕</button>
+    </div>
+    <div class="manage-body">
+
+      <div class="m-section">
+        <h3>Sites</h3>
+        <div class="m-list" id="m-list-Site"></div>
+        <div class="m-add-row">
+          <input type="text" id="m-add-Site" placeholder="Nayi site ka naam"/>
+          <button onclick="manageAdd('Site')">+</button>
+        </div>
+      </div>
+
+      <div class="m-section">
+        <h3>Materials</h3>
+        <div class="m-list" id="m-list-Material"></div>
+        <div class="m-add-row">
+          <input type="text" id="m-add-Material" placeholder="Naya material naam"/>
+          <button onclick="manageAdd('Material')">+</button>
+        </div>
+      </div>
+
+      <div class="m-section">
+        <h3>Units</h3>
+        <div class="m-list" id="m-list-Unit"></div>
+        <div class="m-add-row">
+          <input type="text" id="m-add-Unit" placeholder="Nayi unit"/>
+          <button onclick="manageAdd('Unit')">+</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script>
+const API = 'https://script.google.com/macros/s/AKfycbzNK-tXJhI4p4vDsZTuQ_I93CXrO8sFtQB4sOfwQ8P7izYI5Il5Z1mxi5uAUquE_-U1/exec';
+let timer = null;
+let vehicleData = null;
+let isNewVehicle = false;
+let masterData = {sites:[], materials:[], units:[]};
+
+// ---------- Load master data & populate dropdowns ----------
+function loadMasterData(callback) {
+  fetch(API + '?action=getMasterData')
+    .then(r => r.json())
+    .then(d => {
+      masterData = d;
+      populateSelect('site', masterData.sites);
+      populateSelect('mat', masterData.materials);
+      populateSelect('unit', masterData.units);
+      if (callback) callback();
+    })
+    .catch(() => showToast('Master data load nahi ho paya', 'err'));
+}
+
+function populateSelect(id, list) {
+  const sel = document.getElementById(id);
+  const prev = sel.value;
+  sel.innerHTML = '';
+  (list||[]).forEach(v => {
+    const opt = document.createElement('option');
+    opt.value = v; opt.textContent = v;
+    sel.appendChild(opt);
+  });
+  if (list && list.includes(prev)) sel.value = prev;
+}
+
+window.addEventListener('DOMContentLoaded', () => loadMasterData());
+
+// ---------- Manage Screen ----------
+function openManage() {
+  document.getElementById('manage-overlay').classList.add('show');
+  renderManageList('Site', masterData.sites);
+  renderManageList('Material', masterData.materials);
+  renderManageList('Unit', masterData.units);
+}
+
+function closeManage() {
+  document.getElementById('manage-overlay').classList.remove('show');
+}
+
+function renderManageList(type, list) {
+  const box = document.getElementById('m-list-' + type);
+  box.innerHTML = '';
+  if (!list || !list.length) {
+    box.innerHTML = '<div class="m-item empty">Koi item nahi hai</div>';
+    return;
+  }
+  list.forEach(v => {
+    const row = document.createElement('div');
+    row.className = 'm-item';
+    row.innerHTML = '<span></span><button class="m-del">✕</button>';
+    row.querySelector('span').textContent = v;
+    row.querySelector('button').onclick = () => manageDelete(type, v);
+    box.appendChild(row);
+  });
+}
+
+function manageAdd(type) {
+  const input = document.getElementById('m-add-' + type);
+  const value = input.value.trim();
+  if (!value) { showToast('Naam likho!', 'err'); return; }
+  fetch(API + '?action=addMasterItem&type=' + type + '&value=' + encodeURIComponent(value))
+    .then(r => r.json())
+    .then(d => {
+      if (d.status === 'duplicate') { showToast('Ye pehle se list mein hai!', 'err'); return; }
+      input.value = '';
+      loadMasterData(() => {
+        renderManageList('Site', masterData.sites);
+        renderManageList('Material', masterData.materials);
+        renderManageList('Unit', masterData.units);
+      });
+      showToast(value + ' add ho gaya!', 'ok');
+    })
+    .catch(() => showToast('Add nahi ho paya, dobara try karo', 'err'));
+}
+
+function manageDelete(type, value) {
+  if (!confirm('"' + value + '" ko delete karna hai?')) return;
+  fetch(API + '?action=deleteMasterItem&type=' + type + '&value=' + encodeURIComponent(value))
+    .then(r => r.json())
+    .then(() => {
+      loadMasterData(() => {
+        renderManageList('Site', masterData.sites);
+        renderManageList('Material', masterData.materials);
+        renderManageList('Unit', masterData.units);
+      });
+      showToast(value + ' delete ho gaya', 'ok');
+    })
+    .catch(() => showToast('Delete nahi ho paya, dobara try karo', 'err'));
+}
+
+// ---------- Vehicle lookup ----------
+function onVnoInput() {
+  const v = document.getElementById('vno').value.replace(/\s/g,'');
+  clearTimeout(timer);
+  hide('vc'); hide('nf');
+  document.getElementById('manual-fields').style.display = 'none';
+  vehicleData = null; isNewVehicle = false;
+  if (v.length >= 6) {
+    timer = setTimeout(() => fetchVehicle(v), 500);
+  }
+}
+
+function fetchVehicle(vno) {
+  fetch(API + '?action=getVehicle&vno=' + encodeURIComponent(vno))
+    .then(r => r.json())
+    .then(d => {
+      if (d.status === 'found') {
+        vehicleData = d; isNewVehicle = false;
+        document.getElementById('vc-d').textContent = d.driver || '—';
+        document.getElementById('vc-m').textContent = d.mobile || '—';
+        document.getElementById('vc-t').textContent = d.vehicleType || '—';
+        document.getElementById('vc-s').textContent = d.transportCompany || '—';
+        document.getElementById('supplier').value = d.transportCompany || '';
+        show('vc');
+      } else {
+        isNewVehicle = true;
+        show('nf');
+        document.getElementById('manual-fields').style.display = 'block';
+      }
+    })
+    .catch(() => {
+      showToast('Sheet se connect nahi ho pa raha — check karo', 'err');
+    });
+}
+
+function saveEntry() {
+  const vno = document.getElementById('vno').value.trim();
+  if (!vno) { showToast('Gaadi number zaroori hai!', 'err'); return; }
+
+  const btn = document.getElementById('save-btn');
+  btn.disabled = true; btn.textContent = 'Save ho raha hai...';
+
+  const driver = isNewVehicle ? document.getElementById('m-drv').value : (vehicleData ? vehicleData.driver : '');
+  const tc = isNewVehicle ? document.getElementById('m-tc').value : (vehicleData ? vehicleData.transportCompany : '');
+  const now = new Date();
+  const dateStr = now.getDate()+'/'+(now.getMonth()+1)+'/'+now.getFullYear();
+  const timeStr = now.toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:true});
+
+  const params = new URLSearchParams({
+    action: 'saveEntry',
+    site: document.getElementById('site').value,
+    vno, driver,
+    material: document.getElementById('mat').value,
+    quantity: document.getElementById('qty').value + ' ' + document.getElementById('unit').value,
+    supplier: document.getElementById('supplier').value,
+    challan: document.getElementById('challan').value,
+    remarks: document.getElementById('remarks').value,
+    entryby: document.getElementById('entryby').value
+  });
+
+  const saveVehiclePromise = isNewVehicle ? fetch(API + '?action=saveVehicle&vno='+encodeURIComponent(vno)+'&driver='+encodeURIComponent(document.getElementById('m-drv').value)+'&mobile='+encodeURIComponent(document.getElementById('m-mob').value)+'&vehicleType='+encodeURIComponent(document.getElementById('m-typ').value)+'&transportCompany='+encodeURIComponent(document.getElementById('m-tc').value)) : Promise.resolve();
+
+  saveVehiclePromise.then(() => {
+    return fetch(API + '?' + params.toString());
+  }).then(r => r.json()).then(d => {
+    btn.disabled = false; btn.textContent = 'Entry Save Karo';
+    if (d.status === 'saved') {
+      showReceipt(vno, tc, driver, dateStr, timeStr);
+    } else {
+      showToast('Kuch error aaya — dobara try karo', 'err');
+    }
+  }).catch(() => {
+    btn.disabled = false; btn.textContent = 'Entry Save Karo';
+    showToast('Internet check karo aur dobara try karo', 'err');
+  });
+}
+
+function showReceipt(vno, tc, driver, dateStr, timeStr) {
+  document.getElementById('r-vno').textContent = vno;
+  document.getElementById('r-tc').textContent = tc || '—';
+  document.getElementById('r-mat').textContent = document.getElementById('mat').value;
+  document.getElementById('r-qty').textContent = document.getElementById('qty').value + ' ' + document.getElementById('unit').value;
+  document.getElementById('r-sup').textContent = document.getElementById('supplier').value || '—';
+  document.getElementById('r-chal').textContent = document.getElementById('challan').value || '—';
+  document.getElementById('r-site').textContent = document.getElementById('site').value;
+  document.getElementById('r-date').textContent = dateStr;
+  document.getElementById('r-time').textContent = timeStr;
+  document.getElementById('r-rmk').textContent = document.getElementById('remarks').value || '—';
+  document.getElementById('r-by').textContent = document.getElementById('entryby').value || '—';
+  document.getElementById('r-footer').textContent = dateStr + ', ' + timeStr + '\nNakoda Infratrade — Material Entry System';
+  document.getElementById('form-section').style.display = 'none';
+  document.getElementById('top-hdr').style.display = 'none';
+  document.getElementById('receipt-section').classList.add('show');
+}
+
+function newEntry() {
+  document.getElementById('form-section').style.display = 'block';
+  document.getElementById('top-hdr').style.display = 'block';
+  document.getElementById('receipt-section').classList.remove('show');
+  ['vno','qty','challan','supplier','remarks','entryby','m-drv','m-mob','m-tc'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
+  hide('vc'); hide('nf');
+  document.getElementById('manual-fields').style.display = 'none';
+  vehicleData = null; isNewVehicle = false;
+}
+
+function show(id) { document.getElementById(id).classList.add('show'); }
+function hide(id) { document.getElementById(id).classList.remove('show'); }
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'toast ' + type + ' show';
+  setTimeout(() => t.className = 'toast ' + type, 3000);
+}
+
+// ---------- Register Service Worker (makes this installable as a real app) ----------
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(() => {});
+  });
+}
+
+</script>
+</body>
+</html>
